@@ -117,7 +117,8 @@
     if (sort === 'series-asc') items.sort((a, b) => a.series.localeCompare(b.series) || naturalIssue(a) - naturalIssue(b));
     if (sort === 'series-desc') items.sort((a, b) => b.series.localeCompare(a.series));
     if (sort === 'publisher') items.sort((a, b) => a.publisher.localeCompare(b.publisher) || a.series.localeCompare(b.series));
-    return photosFirst(items);
+    const sorted = photosFirst(items);
+    return sorted.filter(i => i.featured).sort((a, b) => a.featured - b.featured).concat(sorted.filter(i => !i.featured));
   }
 
   function getToys() {
