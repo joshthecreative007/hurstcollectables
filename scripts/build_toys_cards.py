@@ -7,14 +7,14 @@ Reads  toys-inventory.csv  -> writes toys.js  (const TOYS = [...])
        cards-inventory.csv -> writes cards.js (const CARDS = [...])
        games-inventory.csv -> writes games.js (const GAMES = [...])
 
-Rows with "status" set to sold / hold / draft are left off the site.
+Rows with "status" set to sold / hold / draft / hidden / archived are left off the site.
 Blank rows are skipped. Every row needs a unique sku.
 """
 import csv, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HIDDEN_STATUS = {"sold", "hold", "draft", "hidden"}
+HIDDEN_STATUS = {"sold", "hold", "draft", "hidden", "archived"}
 
 JOBS = [
     ("toys-inventory.csv", "toys.js", "TOYS", "TOY"),
