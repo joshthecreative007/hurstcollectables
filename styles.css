@@ -913,3 +913,20 @@ footer { padding: 60px 32px; }
 @keyframes threat-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .threats-title::after { animation: none; } }
 @media (max-width: 720px) { .threats-head { flex-direction: column; gap: 4px; margin-bottom: 8px; } .dept-name { font-size: 13px; } }
+
+/* ---------- ordering paused (see ORDERS_PAUSED_UNTIL in app.js) ---------- */
+.cart-btn[hidden], .paused-notice[hidden] { display: none; }
+.paused-notice {
+  background: var(--navy);
+  border-bottom: 1px solid var(--cyan-dim);
+  color: var(--platinum);
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 12px 20px;
+  text-align: center;
+}
+.paused-notice a { color: var(--cyan); }
+.paused-price { color: var(--cyan); font-family: var(--font-mono); font-size: 15px; margin: 10px 0 0; }
+.paused-price span { color: var(--silver); display: block; font-family: var(--font-body); font-size: 12px; margin-top: 2px; }
+.paused-price-lg { font-size: 22px; }
+.paused-price-lg span { font-size: 14px; }

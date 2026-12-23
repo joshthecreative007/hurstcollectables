@@ -1,6 +1,12 @@
 (function () {
   const PAYPAL_BUSINESS_EMAIL = 'hurstdigital@gmail.com';
 
+  // ---------- pause ordering ----------
+  // Cart and checkout stay off until this time, then come back on by themselves.
+  // Move the date to stay closed longer. Set it to '' to open right away.
+  const ORDERS_PAUSED_UNTIL = '2026-12-26T06:00:00-06:00';
+  const ordersPaused = !!ORDERS_PAUSED_UNTIL && Date.now() < Date.parse(ORDERS_PAUSED_UNTIL);
+
   // ---------- inventory: four departments ----------
   // data.js → INVENTORY (comics), toys.js → TOYS, cards.js → CARDS, games.js → GAMES
   const COMICS = INVENTORY;
@@ -208,6 +214,9 @@
   }
 
   function priceButton(item, large) {
+    if (ordersPaused && item.price) {
+      return `<p class="paused-price${large ? ' paused-price-lg' : ''}">$${escapeHTML(item.price)}<span>Orders reopen after Christmas</span></p>`;
+    }
     return item.price
       ? `<button class="buy-now-btn${large ? ' buy-now-btn-lg' : ''}" data-add-to-cart="${item.id}">Add to cart — $${escapeHTML(item.price)}</button>`
       : (large
@@ -344,6 +353,7 @@
   const qtyInCart = id => (cart.find(c => c.id === id) || { qty: 0 }).qty;
 
   function addToCart(item, qty = 1) {
+    if (ordersPaused) return;
     $('cart-paid').hidden = true;
     const max = stockOf(item.id);
     const line = cart.find(c => c.id === item.id);
@@ -502,6 +512,7 @@
   }
 
   function openCart() {
+    if (ordersPaused) return;
     renderCart();
     $('cart-backdrop').classList.add('open');
   }
@@ -522,7 +533,7 @@
     if (dec) setQty(dec, qtyInCart(dec) - 1);
   });
   $('cart-checkout-btn').addEventListener('click', () => {
-    if (cart.length === 0) return;
+    if (ordersPaused || cart.length === 0) return;
     buildPaypalCartForm();
     $('cart-checkout-form').submit();
   });
@@ -597,6 +608,7 @@
   }
 
   (function loadPaypalSdk() {
+    if (ordersPaused) return;
     const s = document.createElement('script');
     s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(PAYPAL_CLIENT_ID) +
             '&currency=USD&intent=capture&components=buttons&enable-funding=venmo,paylater,card';
@@ -817,6 +829,7 @@
   function checkoutFromLink() {
     const raw = new URLSearchParams(location.search).get('products');
     if (!raw) return;
+    if (ordersPaused) { history.replaceState(null, '', '/'); return; } // the notice at the top explains
     cart = []; saveCart(cart); // the Facebook cart replaces whatever was here
     let added = 0;
     raw.split(',').forEach(part => {
@@ -831,4 +844,10 @@
     if (added) openCart();
   }
   checkoutFromLink();
+
+  if (ordersPaused) {
+    $('cart-btn').hidden = true;
+    $('paused-notice').hidden = false;
+    $('footer-open').textContent = 'Online checkout is closed for Christmas and reopens after the holiday.';
+  }
 })();
